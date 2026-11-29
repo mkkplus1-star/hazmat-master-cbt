@@ -1,7 +1,7 @@
 /* =========================================================================
    위험물기능장 필기 CBT + 실기(필답·작업형) — app.js
-   필기: 실제 공개 기출 8회차(480문항) + 최근 CBT 복원 기출(유튜브 해설 기반)
-   실기: 필답형·작업형 50문항 (직접 입력 → 모범답안·채점 키워드 → 자가채점)
+   필기: 실제 공개 기출 8회차(480문항) + 최근 회차 복원 기출(통합 기출 회차 메뉴)
+   실기: 필답형·작업형 165문항 (직접 입력 → 모범답안·채점 키워드 → 자가채점)
    ========================================================================= */
 (function () {
   "use strict";
@@ -38,8 +38,8 @@
   YT.forEach(function (q) {
     BANK.push({
       id: q.id, kind: "yt", round: q.round,
-      src: (q.src || "유튜브 복원 기출") + " · " + q.label, srcShort: q.round + "회 복원", date: String(q.year),
-      s: q.s === 1 ? 1 : 2, t: q.t || "", q: q.q, o: q.o, a: q.a, e: q.e, l: q.l || 0, no: 0
+      src: (q.src || "복원 기출") + " · " + q.label, srcShort: q.round + "회 복원", date: String(q.year),
+      s: (q.s >= 1 && q.s <= 3) ? q.s : 2, t: q.t || "", q: q.q, o: q.o, a: q.a, e: q.e, l: q.l || 0, no: 0
     });
   });
   var BY_ID = {};
@@ -49,14 +49,42 @@
   (function () {
     var map = {};
     YT.forEach(function (q) {
-      if (!map[q.label]) { map[q.label] = { label: q.label, round: q.round, year: q.year, src: (q.src || "유튜브 복원 기출"), items: [] }; YT_GROUPS.push(map[q.label]); }
+      if (!map[q.label]) { map[q.label] = { label: q.label, round: q.round, year: q.year, src: (q.src || "복원 기출"), items: [] }; YT_GROUPS.push(map[q.label]); }
       map[q.label].items.push(q.id);
     });
   })();
 
-  var SILGI_CATS = ["반응식", "계산", "법령·시설", "소화설비", "작업형"];
+  var SILGI_CATS = ["반응식", "계산", "법령·시설", "소화설비", "성질·품명", "작업형"];
   var SILGI_MAP = {};
   SILGI.forEach(function (x) { SILGI_MAP[x.id] = x; });
+
+  /* 실기 회차: 문항에 round가 있으면 그 값, 없으면 출처 표기(예: 제75회 실기 복원)에서 읽는다 */
+  function silgiRoundOf(x) {
+    if (x.round) return Number(x.round);
+    var m = /제(\d+)회/.exec(x.src || "");
+    return m ? Number(m[1]) : 0;
+  }
+  var SILGI_ROUNDS = (function () {
+    var map = {};
+    SILGI.forEach(function (x) { var r = silgiRoundOf(x); if (r) map[r] = (map[r] || 0) + 1; });
+    return Object.keys(map).map(Number).sort(function (a, b) { return a - b; })
+      .filter(function (r) { return map[r] >= 5; })
+      .map(function (r) {
+        return { round: r, count: map[r] };
+      });
+  })();
+
+  /* 통합 기출 회차: 공개 기출(54~61회)과 최근 복원 회차를 연도·회차순으로 한 목록에 담는다 */
+  var ALL_ROUNDS = (function () {
+    var arr = ROUNDS.map(function (r) {
+      return { kind: "round", id: r.id, round: r.round, year: r.year, date: r.date, label: r.year + "년 제" + r.round + "회", count: 60 };
+    });
+    YT_GROUPS.forEach(function (g) {
+      arr.push({ kind: "yt", round: g.round, year: g.year, label: g.label, count: g.items.length, src: g.src });
+    });
+    arr.sort(function (a, b) { return a.round - b.round; });
+    return arr;
+  })();
 
   var main = document.getElementById("main");
   var timerEl = document.getElementById("timer");
@@ -239,10 +267,10 @@
     var menu =
       '<div class="menu-grid">' +
         '<button class="menu-card" data-act="open-rounds">' +
-          '<span class="badge-count">' + ROUNDS.length + '회차 · ' + (ROUNDS.length * 60) + '문항</span>' +
+          '<span class="badge-count">' + ALL_ROUNDS.length + '회차 · ' + totalQ + '문항</span>' +
           '<span class="icon">▤</span>' +
-          '<span class="card-title">기출 회차별 모의고사</span>' +
-          '<span class="card-desc">2013~2017년 실제 공개 기출 8회차를 그대로 60문항·60분으로 풉니다. 문항마다 출제 회차가 표시됩니다.</span>' +
+          '<span class="card-title">기출 회차 모의고사</span>' +
+          '<span class="card-desc">2013~2017년 공개 기출 8회차와 2022~2025년 최근 회차를 연도·회차순으로 한 번에 모았습니다. 회차를 고르면 그 회차 문항을 60문항·60분으로 풉니다.</span>' +
           '<span class="go">회차 선택 →</span>' +
         '</button>' +
         '<button class="menu-card" data-act="start-exam">' +
@@ -251,13 +279,6 @@
           '<span class="card-title">실전 랜덤 모의고사</span>' +
           '<span class="card-desc">전 회차 + 최근 복원 기출에서 과목별로 고르게 뽑아 60문항·60분 실전처럼 풉니다.</span>' +
           '<span class="go">시험 시작 →</span>' +
-        '</button>' +
-        '<button class="menu-card" data-act="open-yt">' +
-          '<span class="badge-count">최근 CBT · ' + ytN + '문항</span>' +
-          '<span class="icon">▶</span>' +
-          '<span class="card-title">최근 CBT 복원 기출</span>' +
-          '<span class="card-desc">2022년 72·76회부터 2025년 77·78회까지 최근 회차 복원 기출입니다. 유튜브 기출풀이 해설과 복원 CBT를 대조해 정리했고, 2024년 법령 개정 포인트를 반영했습니다.</span>' +
-          '<span class="go">복원 기출 풀기 →</span>' +
         '</button>' +
         '<button class="menu-card" data-act="practice-setup">' +
           '<span class="badge-count">즉시 해설</span>' +
@@ -292,7 +313,7 @@
         '<p class="lead">2013~2017년 공개 기출 8회차 480문항에 2022~2025년 최근 회차 복원 기출 ' + ytN + '문항을 더했습니다. 60문항 · 60분 · 60점 합격 기준, 제출 즉시 채점과 과목별 정답률.</p>' +
         '<div class="hero-stats">' +
           '<div class="hero-stat"><b>' + (ROUNDS.length * 60) + '문항</b><span>공개 기출 ' + ROUNDS.length + '회차</span></div>' +
-          '<div class="hero-stat"><b>' + ytN + '문항</b><span>최근 CBT 복원</span></div>' +
+          '<div class="hero-stat"><b>' + ytN + '문항</b><span>최근 회차 복원</span></div>' +
           '<div class="hero-stat"><b>60분</b><span>실전 카운트다운</span></div>' +
           '<div class="hero-stat"><b>60점</b><span>합격 기준(36문항)</span></div>' +
         '</div>' +
@@ -300,11 +321,14 @@
       '<div class="section-head"><h2>학습 메뉴</h2><p>오늘 목표에 맞는 모드로 시작하세요.</p></div>' +
       menu + lastHTML +
       '<div class="panel" style="margin-top:18px">' +
-        '<h3>수록 기출 회차 <span class="sub">문항·정답은 원문 그대로, 해설은 학습용으로 정리</span></h3>' +
+        '<h3>수록 기출 회차 <span class="sub">공개 기출 + 최근 복원 회차를 연도순으로</span></h3>' +
         '<div class="round-strip">' +
-          ROUNDS.map(function (r) {
-            return '<button class="round-chip" data-act="start-round" data-id="' + r.id + '">' +
-              '<b>' + r.short + '</b><span>' + r.year + '년</span></button>';
+          ALL_ROUNDS.map(function (r) {
+            return r.kind === "round"
+              ? '<button class="round-chip" data-act="start-round" data-id="' + r.id + '">' +
+                  '<b>' + r.round + '회</b><span>' + r.year + '년</span></button>'
+              : '<button class="round-chip restored" data-act="start-yt" data-label="' + esc(r.label) + '">' +
+                  '<b>' + r.round + '회</b><span>' + r.year + '년 · 복원</span></button>';
           }).join("") +
         '</div>' +
         '<div class="memo-note" style="margin-top:14px">※ 과거 기출 문항 중 지정수량·시설 수치 등이 이후 개정된 경우 원문 정답은 그대로 두고 해설에 <b>현행 법령 참고</b> 표시를 붙였습니다. 응시 전 국가법령정보센터의 최신 조문을 확인하세요.</div>' +
@@ -313,7 +337,7 @@
         '<h3>자주 묻는 질문</h3>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 실제 기출문제 그대로인가요?</summary>' +
-          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">네. 필기는 2013~2017년 공개된 실제 기출 회차(54·55·56·57·58·59·60·61회) 60문항씩을 원문 순서와 보기 그대로 수록했습니다. 최근 CBT 회차는 공식 문제지가 공개되지 않아, 기출풀이 영상 해설을 근거로 복원한 문항을 별도 배지로 구분해 실었습니다.</p>' +
+          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">네. 필기는 2013~2017년 공개된 실제 기출 회차(54·55·56·57·58·59·60·61회) 60문항씩을 원문 순서와 보기 그대로 수록했습니다. 최근 회차(72~78회)는 공식 문제지가 공개되지 않아, 응시자 복원 CBT 문항과 기출풀이 해설을 대조해 복원한 문항을 회차 목록에 함께 두고 카드에 <b>복원</b> 표시로 구분했습니다.</p>' +
         '</details>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 오래된 기출이라 법령이 바뀐 부분은요?</summary>' +
@@ -321,7 +345,7 @@
         '</details>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 실기도 있나요?</summary>' +
-          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">상단 <b>실기</b> 탭에서 필답형·작업형 ' + SILGI.length + '문항을 직접 타이핑해 풀고, 모범답안·채점 키워드로 자가채점할 수 있습니다.</p>' +
+          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">상단 <b>실기</b> 탭에서 필답형·작업형 ' + SILGI.length + '문항을 직접 타이핑해 풀고, 모범답안·채점 키워드로 자가채점할 수 있습니다. 영역별(반응식·계산·법령·소화설비·성질·작업형) 풀이와 회차별·랜덤 실전 모의고사를 함께 제공합니다.</p>' +
         '</details>' +
         '<details style="padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 모바일에서도 쓸 수 있나요?</summary>' +
@@ -334,26 +358,24 @@
      회차 목록
      ======================================================================= */
   function roundsHTML() {
-    var cards = ROUNDS.map(function (r) {
-      return '<button class="round-card" data-act="start-round" data-id="' + r.id + '">' +
-        '<span class="rc-top"><b>' + r.year + '년 제' + r.round + '회</b><span class="rc-date">' + r.date.replace(/-/g, ".") + '</span></span>' +
-        '<span class="rc-mid">60문항 · 60분</span>' +
-        '<span class="rc-go">응시하기 →</span>' +
-      '</button>';
-    }).join("");
-
-    var ytCards = YT_GROUPS.map(function (g) {
-      return '<button class="round-card yt" data-act="start-yt" data-label="' + esc(g.label) + '">' +
-        '<span class="rc-top"><b>' + esc(g.label) + '</b><span class="rc-date">복원 ' + g.items.length + '문항</span></span>' +
-        '<span class="rc-mid">' + esc(g.src) + '</span>' +
+    var cards = ALL_ROUNDS.map(function (r) {
+      if (r.kind === "round") {
+        return '<button class="round-card" data-act="start-round" data-id="' + r.id + '">' +
+          '<span class="rc-top"><b>' + r.label + '</b><span class="rc-date">' + r.date.replace(/-/g, ".") + '</span></span>' +
+          '<span class="rc-mid">60문항 · 60분</span>' +
+          '<span class="rc-go">응시하기 →</span>' +
+        '</button>';
+      }
+      return '<button class="round-card yt" data-act="start-yt" data-label="' + esc(r.label) + '">' +
+        '<span class="rc-top"><b>' + esc(r.label) + '</b><span class="rc-date">복원 ' + r.count + '문항</span></span>' +
+        '<span class="rc-mid">복원 문항 · 시간 자동 배정</span>' +
         '<span class="rc-go">풀어보기 →</span>' +
       '</button>';
     }).join("");
 
-    return '<div class="section-head" style="margin-top:0"><h2>기출 회차별 모의고사</h2><p>실제 시험처럼 60문항 · 60분으로 풉니다.</p></div>' +
+    return '<div class="section-head" style="margin-top:0"><h2>기출 회차 모의고사</h2><p>' + ALL_ROUNDS.length + '회차 · ' + (ROUNDS.length * 60 + YT.length) + '문항을 연도·회차순으로 모았습니다.</p></div>' +
       '<div class="round-grid">' + cards + '</div>' +
-      '<div class="section-head"><h2>최근 CBT 복원 기출</h2><p>공식 문제지가 공개되지 않은 최근 회차를 영상 해설·복원 CBT로 재구성했습니다.</p></div>' +
-      '<div class="round-grid">' + ytCards + '</div>' +
+      '<div class="memo-note">※ 54~61회는 공개 기출 원문이고, 72회 이후는 공식 문제지가 공개되지 않아 응시자 복원 CBT 문항과 기출풀이 해설을 대조해 정리한 <b>복원</b> 회차입니다. 복원 회차는 실제 시험보다 문항 수가 적을 수 있습니다.</div>' +
       '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="btn btn-primary" data-act="start-exam">전 회차 랜덤 60문항</button>' +
         '<button class="btn btn-ghost" data-act="home">홈으로</button>' +
@@ -738,11 +760,11 @@
     if (!state.practice) state.practice = p;
 
     var roundChips = '<button type="button" class="chip' + (p.setupRound === "all" ? " on" : "") + '" data-act="prac-round" data-v="all">전체 <span class="n">' + BANK.length + '</span></button>' +
-      ROUNDS.map(function (r) {
-        return '<button type="button" class="chip' + (p.setupRound === r.id ? " on" : "") + '" data-act="prac-round" data-v="' + r.id + '">' + r.short + ' <span class="n">60</span></button>';
-      }).join("") +
-      YT_GROUPS.map(function (g) {
-        return '<button type="button" class="chip' + (p.setupRound === "yt:" + g.label ? " on" : "") + '" data-act="prac-round" data-v="yt:' + esc(g.label) + '">' + esc(g.label) + ' 복원 <span class="n">' + g.items.length + '</span></button>';
+      ALL_ROUNDS.map(function (r) {
+        var v = r.kind === "yt" ? "yt:" + r.label : r.id;
+        var on = p.setupRound === v ? " on" : "";
+        var txt = r.round + '회' + (r.kind === "yt" ? ' 복원' : '');
+        return '<button type="button" class="chip' + on + '" data-act="prac-round" data-v="' + esc(v) + '">' + esc(txt) + ' <span class="n">' + r.count + '</span></button>';
       }).join("");
 
     var subjectChips = '<button type="button" class="chip' + (p.setupSubject === "all" ? " on" : "") + '" data-act="prac-subject" data-v="all">전체</button>' +
@@ -973,10 +995,18 @@
       var n = SILGI.filter(function (x) { return x.cat === c; }).length;
       return '<button class="menu-card" data-act="s-start" data-cat="' + esc(c) + '">' +
         '<span class="badge-count">' + n + '문항</span>' +
-        '<span class="icon">' + ({ "반응식": "≡", "계산": "∑", "법령·시설": "§", "소화설비": "◈", "작업형": "⚙" }[c] || "?") + '</span>' +
+        '<span class="icon">' + (SILGI_ICON[c] || "?") + '</span>' +
         '<span class="card-title">' + esc(c) + '</span>' +
         '<span class="card-desc">' + silgiCatDesc(c) + '</span>' +
         '<span class="go">풀어보기 →</span>' +
+      '</button>';
+    }).join("");
+
+    var roundCards = SILGI_ROUNDS.map(function (r) {
+      return '<button class="round-card yt" data-act="s-round" data-round="' + r.round + '">' +
+        '<span class="rc-top"><b>제' + r.round + '회 실기</b><span class="rc-date">' + r.count + '문항</span></span>' +
+        '<span class="rc-mid">필답형 복원 문항 전체</span>' +
+        '<span class="rc-go">응시하기 →</span>' +
       '</button>';
     }).join("");
 
@@ -987,19 +1017,26 @@
           '<span class="pill">필답형 + 작업형 ' + SILGI.length + '문항</span>' +
         '</div>' +
         '<h1>직접 써 보고,<br><em>모범답안으로 채점하는 실기</em></h1>' +
-        '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. 반응식·계산·법령·소화설비·작업형 5개 영역, 배점과 계산 과정까지.</p>' +
+        '<p class="lead">답안을 타이핑하고 모범답안·채점 키워드와 비교해 스스로 채점합니다. 반응식·계산·법령·소화설비·성질·작업형 6개 영역, 73~78회 복원 문항, 배점과 계산 과정까지.</p>' +
         '<div class="hero-stats">' +
           '<div class="hero-stat"><b>' + SILGI.length + '문항</b><span>필답·작업형</span></div>' +
-          '<div class="hero-stat"><b>5영역</b><span>반응식·계산·법령·소화·작업</span></div>' +
-          '<div class="hero-stat"><b>60점</b><span>합격 기준</span></div>' +
+          '<div class="hero-stat"><b>6영역</b><span>반응식·계산·법령·소화·성질·작업</span></div>' +
+          '<div class="hero-stat"><b>' + SILGI_ROUNDS.length + '회차</b><span>복원 회차별 세트</span></div>' +
           '<div class="hero-stat"><b>' + done + '문항</b><span>내가 푼 문항</span></div>' +
         '</div>' +
       '</section>' +
-      '<div class="section-head"><h2>실기 영역</h2><p>시험 직전에는 계산·반응식부터 정리하세요.</p></div>' +
+      '<div class="section-head"><h2>실전 모의고사</h2><p>실제 필답형처럼 배점을 합산해 60점 기준으로 채점합니다.</p></div>' +
+      '<div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+        '<button class="btn btn-primary btn-lg" data-act="s-random">실기 랜덤 15문항</button>' +
+        '<button class="btn btn-outline" data-act="s-random" data-n="30">실기 랜덤 30문항</button>' +
+        '<button class="btn btn-outline" data-act="s-notes">실기 오답노트 <b style="color:var(--red)">' + wrong + '</b></button>' +
+        '<span style="font-size:12.5px;color:var(--muted)">전 영역에서 고르게 섞어 출제합니다.</span>' +
+      '</div>' +
+      '<div class="section-head"><h2>회차별 실전 세트</h2><p>최근 실기 복원 문항을 회차 단위로 풀어 봅니다.</p></div>' +
+      '<div class="round-grid">' + roundCards + '</div>' +
+      '<div class="section-head"><h2>영역별 풀이</h2><p>시험 직전에는 계산·반응식부터 정리하세요.</p></div>' +
       '<div class="menu-grid">' + cats + '</div>' +
       '<div class="panel" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
-        '<button class="btn btn-primary" data-act="s-start" data-cat="all">실기 랜덤 10문항</button>' +
-        '<button class="btn btn-outline" data-act="s-notes">실기 오답노트 <b style="color:var(--red)">' + wrong + '</b></button>' +
         '<button class="btn btn-ghost" data-act="open-memorize">암기표 보기</button>' +
       '</div>' +
       '<div class="panel">' +
@@ -1010,9 +1047,11 @@
           '<div class="memo-card"><h4>3. 자가채점</h4><ul><li>맞음(100%)·부분점수(50%)·틀림(0%) 중 선택합니다.</li><li>틀린 문항은 <b>실기 오답노트</b>에 자동 저장됩니다.</li></ul></div>' +
           '<div class="memo-card"><h4>4. 배점 합산</h4><ul><li>문항 배점 합계로 60점 합격 기준을 판정합니다.</li><li>실제 시험은 100점 만점 60점 이상입니다.</li></ul></div>' +
         '</div>' +
-        '<div class="memo-note">※ 실기 필답형은 공식 문제지가 공개되지 않아, 공개된 복원 문항과 출제 유형을 바탕으로 재구성한 문제입니다. 수치는 2024년 이후 개정 법령 기준입니다.</div>' +
+        '<div class="memo-note">※ 실기 필답형은 공식 문제지가 공개되지 않아, 공개된 복원 문항(제73~78회)과 출제 유형을 바탕으로 재구성한 문제입니다. 수치는 2024년 이후 개정 법령 기준입니다.</div>' +
       '</div>';
   }
+
+  var SILGI_ICON = { "반응식": "≡", "계산": "∑", "법령·시설": "§", "소화설비": "◈", "성질·품명": "◆", "작업형": "⚙" };
 
   function silgiCatDesc(c) {
     return {
@@ -1020,17 +1059,19 @@
       "계산": "지정수량 배수, 방유제, 탱크 용량, 소요단위, 소화약제량을 계산합니다.",
       "법령·시설": "안전거리·보유공지·통기관·저장소 기준 숫자를 확인합니다.",
       "소화설비": "적응성, 포소화약제, 분말약제, 포방출구를 정리합니다.",
-      "작업형": "소화기 사용, 보호구, 작업 전 안전조치를 점검합니다."
+      "성질·품명": "위험등급·품명·인화점·비중으로 물질을 식별합니다.",
+      "작업형": "소화기 사용, 보호구, 작업 전 안전조치를 점검합니다.",
+      "all": "전 영역에서 고르게 출제합니다."
     }[c] || "";
   }
 
   /* =======================================================================
      실기 풀이
      ======================================================================= */
-  function startSilgi(cat, queue) {
+  function startSilgi(cat, queue, count) {
     var list;
     if (queue) list = queue.slice();
-    else if (cat === "all") list = shuffle(SILGI).slice(0, 10);
+    else if (cat === "all") list = shuffle(SILGI).slice(0, count || 15);
     else list = shuffle(SILGI.filter(function (x) { return x.cat === cat; }));
     if (!list.length) { toast("출제할 문제가 없습니다."); return; }
     state.silgi = {
@@ -1040,6 +1081,12 @@
     state.track = "s";
     state.view = "s-exam";
     render();
+  }
+
+  function startSilgiRound(round) {
+    var list = shuffle(SILGI.filter(function (x) { return silgiRoundOf(x) === Number(round); }));
+    if (!list.length) { toast("해당 회차 문제가 없습니다."); return; }
+    startSilgi("round", list);
   }
 
   function silgiExamHTML() {
@@ -1526,6 +1573,12 @@
       /* 실기 */
       case "s-start":
         startSilgi(t.getAttribute("data-cat") || "all");
+        break;
+      case "s-random":
+        startSilgi("all", null, parseInt(t.getAttribute("data-n"), 10) || 15);
+        break;
+      case "s-round":
+        startSilgiRound(t.getAttribute("data-round"));
         break;
       case "s-reveal": {
         var ta = document.getElementById("silgiInput");

@@ -676,6 +676,8 @@ body.track-silgi .track-tabs button.on { background: #ffd8a8; color: #6b3b00; }
 .round-chip:hover { border-color: var(--blue); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
 .round-chip b { font-size: 14px; color: var(--navy); }
 .round-chip span { font-size: 11px; color: var(--muted); }
+.round-chip.restored { background: linear-gradient(180deg, #fbf8ff, #fff); border-color: #e4d8ff; }
+.round-chip.restored b { color: #5b2bb5; }
 
 /* 회차 목록 카드 */
 .round-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
