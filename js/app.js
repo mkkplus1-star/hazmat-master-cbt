@@ -152,6 +152,7 @@
       timerEl.classList.add("hidden");
       if (state.exam && state.exam.timerId) { clearInterval(state.exam.timerId); state.exam.timerId = null; }
     }
+    document.body.classList.toggle("exam-mode", state.view === "exam");
     main.innerHTML = viewHTML();
     window.scrollTo(0, 0);
   }

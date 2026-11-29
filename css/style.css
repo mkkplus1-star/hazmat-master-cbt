@@ -639,3 +639,6 @@ table.memo .part { color: var(--amber); font-weight: 800; }
 @media print {
   .topbar, .site-footer, .omr-panel, .q-nav, .btn, .omr-toggle { display: none !important; }
 }
+
+/* 시험 중에는 하단 안내문을 숨겨 플로팅 답안지 버튼과 겹치지 않게 한다 */
+body.exam-mode .site-footer { display: none; }
