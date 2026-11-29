@@ -38,7 +38,7 @@
   YT.forEach(function (q) {
     BANK.push({
       id: q.id, kind: "yt", round: q.round,
-      src: "유튜브 복원 기출 · " + q.label, srcShort: q.round + "회 복원", date: String(q.year),
+      src: (q.src || "유튜브 복원 기출") + " · " + q.label, srcShort: q.round + "회 복원", date: String(q.year),
       s: q.s === 1 ? 1 : 2, t: q.t || "", q: q.q, o: q.o, a: q.a, e: q.e, l: q.l || 0, no: 0
     });
   });
@@ -49,7 +49,7 @@
   (function () {
     var map = {};
     YT.forEach(function (q) {
-      if (!map[q.label]) { map[q.label] = { label: q.label, round: q.round, year: q.year, items: [] }; YT_GROUPS.push(map[q.label]); }
+      if (!map[q.label]) { map[q.label] = { label: q.label, round: q.round, year: q.year, src: (q.src || "유튜브 복원 기출"), items: [] }; YT_GROUPS.push(map[q.label]); }
       map[q.label].items.push(q.id);
     });
   })();
@@ -256,7 +256,7 @@
           '<span class="badge-count">최근 CBT · ' + ytN + '문항</span>' +
           '<span class="icon">▶</span>' +
           '<span class="card-title">최근 CBT 복원 기출</span>' +
-          '<span class="card-desc">2022년 72회·2024년 76회 기출풀이 영상 해설로 복원한 최근 출제 문항입니다. 2024년 법령 개정 포인트 포함.</span>' +
+          '<span class="card-desc">2022년 72·76회부터 2025년 77·78회까지 최근 회차 복원 기출입니다. 유튜브 기출풀이 해설과 복원 CBT를 대조해 정리했고, 2024년 법령 개정 포인트를 반영했습니다.</span>' +
           '<span class="go">복원 기출 풀기 →</span>' +
         '</button>' +
         '<button class="menu-card" data-act="practice-setup">' +
@@ -289,7 +289,7 @@
           '<span class="pill">실제 기출 ' + totalQ + '문항 수록</span>' +
         '</div>' +
         '<h1>실제 기출로,<br><em>위험물기능장 필기 CBT</em></h1>' +
-        '<p class="lead">2013~2017년 공개 기출 8회차 480문항과 최근 CBT 복원 기출을 그대로 담았습니다. 60문항 · 60분 · 60점 합격 기준, 제출 즉시 채점과 과목별 정답률.</p>' +
+        '<p class="lead">2013~2017년 공개 기출 8회차 480문항에 2022~2025년 최근 회차 복원 기출 ' + ytN + '문항을 더했습니다. 60문항 · 60분 · 60점 합격 기준, 제출 즉시 채점과 과목별 정답률.</p>' +
         '<div class="hero-stats">' +
           '<div class="hero-stat"><b>' + (ROUNDS.length * 60) + '문항</b><span>공개 기출 ' + ROUNDS.length + '회차</span></div>' +
           '<div class="hero-stat"><b>' + ytN + '문항</b><span>최근 CBT 복원</span></div>' +
@@ -321,7 +321,7 @@
         '</details>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 실기도 있나요?</summary>' +
-          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">상단 <b>실기</b> 탭에서 필답형·작업형 50문항을 직접 타이핑해 풀고, 모범답안·채점 키워드로 자가채점할 수 있습니다.</p>' +
+          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">상단 <b>실기</b> 탭에서 필답형·작업형 ' + SILGI.length + '문항을 직접 타이핑해 풀고, 모범답안·채점 키워드로 자가채점할 수 있습니다.</p>' +
         '</details>' +
         '<details style="padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 모바일에서도 쓸 수 있나요?</summary>' +
@@ -345,14 +345,14 @@
     var ytCards = YT_GROUPS.map(function (g) {
       return '<button class="round-card yt" data-act="start-yt" data-label="' + esc(g.label) + '">' +
         '<span class="rc-top"><b>' + esc(g.label) + '</b><span class="rc-date">복원 ' + g.items.length + '문항</span></span>' +
-        '<span class="rc-mid">유튜브 기출풀이 해설 기반</span>' +
+        '<span class="rc-mid">' + esc(g.src) + '</span>' +
         '<span class="rc-go">풀어보기 →</span>' +
       '</button>';
     }).join("");
 
     return '<div class="section-head" style="margin-top:0"><h2>기출 회차별 모의고사</h2><p>실제 시험처럼 60문항 · 60분으로 풉니다.</p></div>' +
       '<div class="round-grid">' + cards + '</div>' +
-      '<div class="section-head"><h2>최근 CBT 복원 기출</h2><p>공식 문제지가 공개되지 않은 최근 회차를 영상 해설로 복원했습니다.</p></div>' +
+      '<div class="section-head"><h2>최근 CBT 복원 기출</h2><p>공식 문제지가 공개되지 않은 최근 회차를 영상 해설·복원 CBT로 재구성했습니다.</p></div>' +
       '<div class="round-grid">' + ytCards + '</div>' +
       '<div class="panel" style="display:flex;gap:8px;flex-wrap:wrap">' +
         '<button class="btn btn-primary" data-act="start-exam">전 회차 랜덤 60문항</button>' +
