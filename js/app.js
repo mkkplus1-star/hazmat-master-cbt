@@ -719,6 +719,7 @@
       '<div class="review-src">' + srcBadgeHTML(q) + (q.t ? '<span class="tag">' + esc(q.t) + '</span>' : '') + lawBadgeHTML(q) + '</div>' +
       '<div class="review-ans">내 답: <b>' + esc(mine) + '</b> · 정답: <b>' + esc(ans) + '</b></div>' +
       '<div class="review-exp">' + nl2br(q.e) + '</div>' +
+      (q.l ? '<div class="law-note">※ 현행 법령 개정 참고 — 출제 당시 기준입니다. 지정수량·보유공지·시설 수치 등은 이후 개정되었을 수 있으니 현행 위험물안전관리법령(시행령 별표 1, 시행규칙 별표 4·5·6·17)을 확인하세요.</div>' : '') +
     '</div>';
   }
 
