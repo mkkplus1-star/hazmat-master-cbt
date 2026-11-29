@@ -672,6 +672,8 @@
           '</div>';
 
     var wrongSaved = r.questions.filter(function (q, i) { return r.answers[i] !== q.a; });
+    var noteSaved = r.questions.filter(function (q, i) { return r.answers[i] !== null && r.answers[i] !== q.a; });
+    var blankN = r.answers.filter(function (a) { return a === null; }).length;
     var noteCount = wrongList().length;
 
     return '' +
@@ -696,7 +698,7 @@
       '<div class="panel"><h3>과목별 정답률</h3>' + rows + '</div>' +
       reviewBlock +
       '<div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">' +
-        '<div style="font-size:13px;color:var(--muted)">틀린 ' + wrongSaved.length + '문항이 오답노트에 저장되었습니다. (현재 오답노트 ' + noteCount + '문항)</div>' +
+        '<div style="font-size:13px;color:var(--muted)">답안을 고른 오답 ' + noteSaved.length + '문항이 오답노트에 저장되었습니다. (미풀이 ' + blankN + '문항 제외 · 현재 오답노트 ' + noteCount + '문항)</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
           (wrongSaved.length ? '<button class="btn btn-primary" data-act="retry-wrong">틀린 문제만 다시 풀기</button>' : '') +
           '<button class="btn btn-dark" data-act="start-exam">랜덤 모의고사</button>' +
