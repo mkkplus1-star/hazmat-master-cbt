@@ -341,7 +341,7 @@
         '</details>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 오래된 기출이라 법령이 바뀐 부분은요?</summary>' +
-          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">법령·수치가 걸린 문항에는 해설에 “현행 법령 참고” 안내를 표시했습니다. 예를 들어 2024. 7. 31. 개정으로 피크린산·TNT·테트릴의 지정수량이 200kg에서 10kg으로 바뀌었습니다. 시험에서는 현행 기준이 적용됩니다.</p>' +
+          '<p style="margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7">법령·수치가 걸린 문항에는 해설에 “현행 법령 참고” 안내를 표시했습니다. 예를 들어 2024. 7. 31. 개정으로 제5류 지정수량이 품명별 200kg에서 위험성시험 결과에 따른 제1종 10kg·제2종 100kg으로 바뀌었습니다(TNT·테트릴 10kg, 피크린산 100kg). 시험에서는 현행 기준이 적용됩니다.</p>' +
         '</details>' +
         '<details style="border-bottom:1px solid var(--line);padding:12px 0">' +
           '<summary style="cursor:pointer;font-weight:700;font-size:14px">Q. 실기도 있나요?</summary>' +
@@ -1302,11 +1302,11 @@
       '<tr class="hi"><td>알코올류</td><td class="c num">400L</td></tr>' +
       '<tr><td>제2석유류 — 비수용성 / 수용성</td><td class="c num">1,000L / 2,000L</td></tr>' +
       '<tr><td>제3석유류 — 비수용성 / 수용성 &nbsp;·&nbsp; 제4석유류 &nbsp;·&nbsp; 동식물유류</td><td class="c num">2,000L / 4,000L<br>6,000L · 10,000L</td></tr>' +
-      '<tr><td class="cls" rowspan="2">제5류</td><td rowspan="2" class="sub">자기반응성 물질</td><td>제1종 — 유기과산화물 · 질산에스테르류 · 피크린산·TNT·테트릴</td><td class="c num">10kg</td></tr>' +
-      '<tr><td>제2종 — 나이트로·나이트로소·아조·다이아조화합물, 하이드라진 유도체, 하이드록실아민 및 그 염류</td><td class="c num">100kg</td></tr>' +
+      '<tr><td class="cls" rowspan="2">제5류</td><td rowspan="2" class="sub">자기반응성 물질</td><td>제1종 — 위험성시험 결과 제1종으로 판정된 것 (예: TNT·테트릴)</td><td class="c num">10kg</td></tr>' +
+      '<tr><td>제2종 — 위험성시험 결과 제2종으로 판정된 것 (예: 피크린산, 나이트로·아조화합물 등)</td><td class="c num">100kg</td></tr>' +
       '<tr><td class="cls">제6류</td><td class="sub">산화성 액체</td><td>과염소산 · 과산화수소(36중량% 이상) · 질산(비중 1.49 이상)</td><td class="c num">300kg</td></tr>' +
       '</tbody></table></div>' +
-      '<div class="memo-note">※ <b>위험물안전관리법 시행령 [별표 1]</b> 기준(2024. 7. 31. 개정 반영). 2024년 개정으로 <b>피크린산·TNT·테트릴</b>이 제5류 제1종(10kg)으로 명시되고, 용어가 나이트로·할로젠·에테르·황·아이오딘으로 바뀌었습니다.<br>' +
+      '<div class="memo-note">※ <b>위험물안전관리법 시행령 [별표 1]</b> 기준(2024. 7. 31. 개정 반영). 2024년 개정으로 제5류 지정수량은 품명별 일괄 수량(200kg) 대신 <b>위험성시험 결과에 따른 제1종 10kg·제2종 100kg</b>으로 바뀌었습니다. 예를 들어 TNT·테트릴은 제1종(10kg), 피크린산은 제2종(100kg)입니다.<br>' +
       '※ 제1석유류 수용성 액체는 400L(비수용성 200L의 2배)이며 알코올류도 400L입니다.</div>';
   }
 
@@ -1423,8 +1423,8 @@
           '<li>항상 <b>발화점 &gt; 인화점</b></li>' +
         '</ul></div>' +
         '<div class="memo-card"><h4>제5류·제6류 기준</h4><ul>' +
-          '<li>제5류 제1종: 유기과산화물·질산에스테르류·피크린산·TNT·테트릴 <b>10kg</b></li>' +
-          '<li>제5류 제2종: 나이트로·아조·하이드라진 등 <b>100kg</b></li>' +
+          '<li>제5류 제1종: 위험성시험 결과 제1종 판정(TNT·테트릴 등) <b>10kg</b></li>' +
+          '<li>제5류 제2종: 위험성시험 결과 제2종 판정(피크린산 등) <b>100kg</b></li>' +
           '<li>과산화수소 <b>36중량% 이상</b> / 질산 비중 <b>1.49 이상</b></li>' +
         '</ul></div>' +
       '</div>' +
